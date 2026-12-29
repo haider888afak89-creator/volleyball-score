@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>لوحة نتائج كرة الطائرة - أول من يفوز بـ 5 أشواط</title>
+  <style>
+    :root {
+      --text: #f8fafc;
+      --muted: rgba(255, 255, 255, 0.72);
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #060913;
+      color: var(--text);
+      touch-action: manipulation;
+    }
+
+    body.chroma {
+      background: #00ff00 !important;
+    }
+
+    .app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
+      overflow: hidden;
+    }
+
+    /* Team Halves - Distinct Colors */
+    .team-half {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .team-half.home {
+      background: linear-gradient(180deg, #0b3a66 0%, #07223d 100%);
+      border-bottom: 3px solid #38bdf8;
+    }
+
+    .team-half.away {
+      background: linear-gradient(180deg, #5e1139 0%, #3a0a24 100%);
+      border-top: 3px solid #f472b6;
+    }
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .team-name {
+      flex: 1;
+      background: transparent;
+      border: 1px dashed transparent;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 4px 6px;
+      min-width: 0;
+      outline: none;
+    }
+
+    .team-name:focus {
+      border-color: rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 10px;
+    }
+
+    .serve-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .serve-btn.active {
+      background: rgba(251, 191, 36, 0.25);
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+    }
+
+    /* Sets Pips (First to 5) */
+    .sets-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .sets-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sets-count {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .pips {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pip {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .home .pip.won {
+      background: #38bdf8;
+      border-color: #e0f2fe;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    }
+
+    .away .pip.won {
+      background: #f472b6;
+      border-color: #fce7f3;
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.7);
+    }
+
+    /* Big Touch Score Zone */
+    .score-zone {
+      display: grid;
+      grid-template-columns: 78px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      margin: auto 0;
+    }
+
+    .score-num {
+      text-align: center;
+      font-size: 88px;
+      font-weight: 900;
+      line-height: 1;
+      user-select: none;
+      cursor: pointer;
+      text-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      touch-action: manipulation;
+    }
+
+    .btn-score {
+      border: none;
+      border-radius: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-score:active {
+      transform: scale(0.92);
+    }
+
+    .btn-plus {
+      height: 78px;
+      font-size: 30px;
+      color: #04101d;
+    }
+
+    .home .btn-plus {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+    }
+
+    .away .btn-plus {
+      background: linear-gradient(135deg, #f472b6, #ec4899);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.35);
+    }
+
+    .btn-minus {
+      height: 56px;
+      font-size: 24px;
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Footer inside each half */
+    .team-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .to-btn {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .to-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .to-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .to-dot.used {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    /* Center Strip - Fixed width, never overflows */
+    .center-bar {
+      width: 100%;
+      min-width: 0;
+      background: #0b1120;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .center-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .set-badge {
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .history-scroll {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .history-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .center-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .ctrl {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .ctrl.end-set {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #111827;
+      border: none;
+    }
+
+    .ctrl.reset {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+
+    /* Deuce Reset Notice */
+    .deuce-toast {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 900;
+      z-index: 40;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .deuce-toast.show {
+      display: block;
+    }
+
+    /* Winner Overlay */
+    .winner-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.88);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .winner-overlay.show {
+      display: flex;
+    }
+
+    .winner-box {
+      background: linear-gradient(160deg, #101d36, #091020);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 28px 20px;
+      text-align: center;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .winner-trophy { font-size: 52px; margin-bottom: 8px; }
+    .winner-title { font-size: 15px; color: var(--gold); font-weight: 800; }
+    .winner-name { font-size: 28px; font-weight: 900; margin: 8px 0; }
+    .winner-score { font-size: 22px; font-weight: 800; color: #38bdf8; margin-bottom: 18px; }
+    .winner-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Half: Home Team (Blue) -->
+    <div class="team-half home">
+      <div>
+        <div class="team-header">
+          <input id="homeName" class="team-name" value="الفريق الأول" />
+          <button id="homeServe" class="serve-btn active" onclick="setServe('home')">إرسال</button>
+        </div>
+        <div class="sets-row">
+          <div class="sets-label">الأشواط: <span id="homeSets" class="sets-count">0</span> / 5</div>
+          <div class="pips" id="homePips">
+            <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-zone">
+        <button class="btn-score btn-plus" onclick="addPoint('home', 1)">+1</button>
+        <div id="homeScore" class="score-num" onclick="addPoint('home', 1)">0</div>
+        <button class="btn-score btn-minus" onclick="addPoint('home', -1)">-1</button>
+      </div>
+
+      <div class="team-footer">
+        <div class="to-dots">
+          <span>وقت مستقطع:</span>
+          <span id="homeTO1" class="to-dot"></span>
+          <span id="homeTO2" class="to-dot"></span>
+        </div>
+        <button class="to-btn" onclick="useTimeout('home')">Timeout</button>
+      </div>
+    </div>
+
+    <!-- Center Control Bar -->
+    <div class="center-bar">
+      <div class="center-info">
+        <span id="setBadge" class="set-badge">الشوط 1 • الهدف 21</span>
+        <div id="setsHistory" class="history-scroll">
+          <span class="chip">تعادل 20-20 يعود تلقائياً إلى 14-14</span>
+        </div>
+      </div>
+      <div class="center-actions">
+        <button class="ctrl end-set" onclick="forceNextSet()">إنهاء شوط</button>
+        <button class="ctrl" onclick="undo()">تراجع</button>
+        <button class="ctrl" onclick="toggleChroma()">كروما</button>
+        <button class="ctrl reset" onclick="resetMatch()">جديدة</button>
+      </div>
+    </div>
+
+    <!-- Bottom Half: Away Team (Magenta/Pink) -->
+    <div class="team-half away">
+      <div>
+        <div class="team-header">
+          <input id="awayName" class="team-name" value="الفريق الثاني" />
+          <button id="awayServe" class="serve-btn" onclick="setServe('away')">إرسال</button>
+        </div>
+        <div class="sets-row">
+          <div class="sets-label">الأشواط: <span id="awaySets" class="sets-count">0</span> / 5</div>
+          <div class="pips" id="awayPips">
+            <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-zone">
+        <button class="btn-score btn-plus" onclick="addPoint('away', 1)">+1</button>
+        <div id="awayScore" class="score-num" onclick="addPoint('away', 1)">0</div>
+        <button class="btn-score btn-minus" onclick="addPoint('away', -1)">-1</button>
+      </div>
+
+      <div class="team-footer">
+        <div class="to-dots">
+          <span>وقت مستقطع:</span>
+          <span id="awayTO1" class="to-dot"></span>
+          <span id="awayTO2" class="to-dot"></span>
+        </div>
+        <button class="to-btn" onclick="useTimeout('away')">Timeout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast for 20-20 reset -->
+  <div id="deuceToast" class="deuce-toast">تعادل 20-20! تم إرجاع العداد إلى 14 - 14</div>
+
+  <!-- Winner Overlay -->
+  <div id="winnerOverlay" class="winner-overlay">
+    <div class="winner-box">
+      <div class="winner-trophy">🏆</div>
+      <div class="winner-title">انتهت المباراة</div>
+      <div id="winnerName" class="winner-name">الفائز</div>
+      <div id="winnerScore" class="winner-score">5 - 0</div>
+      <button class="winner-btn" onclick="resetMatch()">بدء مباراة جديدة</button>
+    </div>
+  </div>
+
+  <script>
+    const SETS_TO_WIN = 5;
+    const TARGET_POINTS = 21;
+    const DEUCE_TRIGGER = 20;
+    const DEUCE_RESET_TO = 14;
+    const STORAGE_KEY = 'volleyball_first_to_5_21_v5';
+
+    const state = {
+      setNumber: 1,
+      homeScore: 0,
+      awayScore: 0,
+      homeSets: 0,
+      awaySets: 0,
+      homeTO: 0,
+      awayTO: 0,
+      serve: 'home',
+      finishedSets: [],
+      matchWinner: null,
+      history: []
+    };
+
+    let toastTimer = null;
+
+    function showDeuceToast() {
+      const toast = document.getElementById('deuceToast');
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          Object.assign(state, data.state || {});
+          if (data.homeName) document.getElementById('homeName').value = data.homeName;
+          if (data.awayName) document.getElementById('awayName').value = data.awayName;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          state,
+          homeName: document.getElementById('homeName').value,
+          awayName: document.getElementById('awayName').value
+        }));
+      } catch (e) {}
+    }
+
+    function saveSnapshot() {
+      state.history.push(JSON.stringify({
+        setNumber: state.setNumber,
+        homeScore: state.homeScore,
+        awayScore: state.awayScore,
+        homeSets: state.homeSets,
+        awaySets: state.awaySets,
+        homeTO: state.homeTO,
+        awayTO: state.awayTO,
+        serve: state.serve,
+        finishedSets: state.finishedSets,
+        matchWinner: state.matchWinner
+      }));
+      if (state.history.length > 50) state.history.shift();
+    }
+
+    function undo() {
+      if (!state.history.length) return;
+      const prev = JSON.parse(state.history.pop());
+      Object.assign(state, prev);
+      render();
+    }
+
+    function addPoint(team, delta) {
+      if (state.matchWinner && delta > 0) return;
+      saveSnapshot();
+
+      if (team === 'home') state.homeScore = Math.max(0, state.homeScore + delta);
+      else state.awayScore = Math.max(0, state.awayScore + delta);
+
+      if (delta > 0) state.serve = team;
+      if (navigator.vibrate) navigator.vibrate(20);
+
+      // إذا وصل كلا الفريقين إلى النقطة 20، يعود العداد تلقائياً إلى 14 لكل فريق
+      if (delta > 0 && state.homeScore === DEUCE_TRIGGER && state.awayScore === DEUCE_TRIGGER) {
+        state.homeScore = DEUCE_RESET_TO;
+        state.awayScore = DEUCE_RESET_TO;
+        showDeuceToast();
+        if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+      } else {
+        checkSetEnd();
+      }
+
+      render();
+    }
+
+    function checkSetEnd() {
+      // ينتهي الشوط لأول فريق يصل إلى النقطة 21
+      if (state.homeScore >= TARGET_POINTS) {
+        finalizeSet('home');
+      } else if (state.awayScore >= TARGET_POINTS) {
+        finalizeSet('away');
+      }
+    }
+
+    function forceNextSet() {
+      if (state.matchWinner) return;
+      saveSnapshot();
+      const winner = state.homeScore >= state.awayScore ? 'home' : 'away';
+      finalizeSet(winner);
+      render();
+    }
+
+    function finalizeSet(winner) {
+      state.finishedSets.push({
+        set: state.setNumber,
+        home: state.homeScore,
+        away: state.awayScore
+      });
+
+      if (winner === 'home') state.homeSets++;
+      else state.awaySets++;
+
+      if (state.homeSets >= SETS_TO_WIN) state.matchWinner = 'home';
+      else if (state.awaySets >= SETS_TO_WIN) state.matchWinner = 'away';
+
+      if (!state.matchWinner) {
+        state.setNumber++;
+        state.homeScore = 0;
+        state.awayScore = 0;
+        state.homeTO = 0;
+        state.awayTO = 0;
+      }
+    }
+
+    function useTimeout(team) {
+      saveSnapshot();
+      if (team === 'home') state.homeTO = (state.homeTO + 1) % 3;
+      else state.awayTO = (state.awayTO + 1) % 3;
+      render();
+    }
+
+    function setServe(team) {
+      saveSnapshot();
+      state.serve = team;
+      render();
+    }
+
+    function toggleChroma() {
+      document.body.classList.toggle('chroma');
+    }
+
+    function resetMatch() {
+      state.setNumber = 1;
+      state.homeScore = 0;
+      state.awayScore = 0;
+      state.homeSets = 0;
+      state.awaySets = 0;
+      state.homeTO = 0;
+      state.awayTO = 0;
+      state.serve = 'home';
+      state.finishedSets = [];
+      state.matchWinner = null;
+      state.history = [];
+      render();
+    }
+
+    function render() {
+      document.getElementById('homeScore').textContent = state.homeScore;
+      document.getElementById('awayScore').textContent = state.awayScore;
+      document.getElementById('homeSets').textContent = state.homeSets;
+      document.getElementById('awaySets').textContent = state.awaySets;
+
+      document.querySelectorAll('#homePips .pip').forEach((pip, i) => {
+        pip.classList.toggle('won', i < state.homeSets);
+      });
+      document.querySelectorAll('#awayPips .pip').forEach((pip, i) => {
+        pip.classList.toggle('won', i < state.awaySets);
+      });
+
+      document.getElementById('homeTO1').classList.toggle('used', state.homeTO >= 1);
+      document.getElementById('homeTO2').classList.toggle('used', state.homeTO >= 2);
+      document.getElementById('awayTO1').classList.toggle('used', state.awayTO >= 1);
+      document.getElementById('awayTO2').classList.toggle('used', state.awayTO >= 2);
+
+      document.getElementById('setBadge').textContent = `الشوط ${state.setNumber} • الهدف ${TARGET_POINTS}`;
+
+      document.getElementById('homeServe').classList.toggle('active', state.serve === 'home');
+      document.getElementById('awayServe').classList.toggle('active', state.serve === 'away');
+
+      const historyEl = document.getElementById('setsHistory');
+      if (!state.finishedSets.length) {
+        historyEl.innerHTML = '<span class="chip">تعادل 20-20 يعود تلقائياً إلى 14-14</span>';
+      } else {
+        historyEl.innerHTML = state.finishedSets
+          .map(s => `<span class="chip">ش${s.set}: ${s.home}-${s.away}</span>`)
+          .join('');
+      }
+
+      const overlay = document.getElementById('winnerOverlay');
+      if (state.matchWinner) {
+        const name = state.matchWinner === 'home'
+          ? document.getElementById('homeName').value
+          : document.getElementById('awayName').value;
+        document.getElementById('winnerName').textContent = name;
+        document.getElementById('winnerScore').textContent = `${state.homeSets} - ${state.awaySets}`;
+        overlay.classList.add('show');
+      } else {
+        overlay.classList.remove('show');
+      }
+
+      saveState();
+    }
+
+    ['homeName', 'awayName'].forEach(id => {
+      document.getElementById(id).addEventListener('input', saveState);
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
